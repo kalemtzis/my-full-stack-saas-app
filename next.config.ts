@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
       'img.clerk.com',
       'images.remotePatterns'
     ]
+  },
+  experimental: {
+    
   }
 };
 

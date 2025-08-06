@@ -24,31 +24,31 @@ export const imageTools: MenuItem[] = [
   {
     label: "Image Restore",
     icon: ImageIcon,
-    href: "/image-restore",
+    href: "/transformations/add/restore",
     color: "text-pink-700",
   },
   {
     label: "Generative Fill",
     icon: ImageIcon,
-    href: "/generative-fill",
+    href: "/transformations/add/fill",
     color: "text-pink-700",
   },
   {
     label: "Object Remove",
     icon: ImageIcon,
-    href: "/object-remove",
+    href: "/transformations/add/remove",
     color: "text-pink-700",
   },
   {
     label: "Object Recolor",
     icon: ImageIcon,
-    href: "/object-recolor",
+    href: "/transformations/add/recolor",
     color: "text-pink-700",
   },
   {
     label: "Background Remove",
     icon: ImageIcon,
-    href: "/background-remove",
+    href: "/transformations/add/removeBackground",
     color: "text-pink-700",
   },
 ];
@@ -141,3 +141,74 @@ export const mainRoutes: MenuItem[] = [
     href: "/settings",
   },
 ];
+
+export const transformationTypes = {
+  restore: {
+    type: "restore",
+    title: "Restore Image",
+    subTitle: "Refine images by removing noise and imperfections",
+    config: { restore: true },
+    icon: ImageIcon,
+  },
+  removeBackground: {
+    type: "removeBackground",
+    title: "Background Remove",
+    subTitle: "Removes the background of the image using AI",
+    config: { removeBackground: true },
+    icon: ImageIcon,
+  },
+  fill: {
+    type: "fill",
+    title: "Generative Fill",
+    subTitle: "Enhance an image's dimensions using AI outpainting",
+    config: { fillBackground: true },
+    icon: ImageIcon,
+  },
+  remove: {
+    type: "remove",
+    title: "Object Remove",
+    subTitle: "Identify and eliminate objects from images",
+    config: {
+      remove: { prompt: "", removeShadow: true, multiple: true },
+    },
+    icon: ImageIcon,
+  },
+  recolor: {
+    type: "recolor",
+    title: "Object Recolor",
+    subTitle: "Identify and recolor objects from the image",
+    config: {
+      recolor: { prompt: "", to: "", multiple: true },
+    },
+    icon: ImageIcon,
+  },
+};
+
+export const aspectRatioOptions = {
+  "1:1": {
+    aspectRatio: "1:1",
+    label: "Square (1:1)",
+    width: 1000,
+    height: 1000,
+  },
+  "3:4": {
+    aspectRatio: "3:4",
+    label: "Standard Portrait (3:4)",
+    width: 1000,
+    height: 1334,
+  },
+  "9:16": {
+    aspectRatio: "9:16",
+    label: "Phone Portrait (9:16)",
+    width: 1000,
+    height: 1778,
+  },
+};
+
+export const defaultValues = {
+  title: "",
+  aspectRatio: "",
+  color: "",
+  prompt: "",
+  publicId: "",
+};

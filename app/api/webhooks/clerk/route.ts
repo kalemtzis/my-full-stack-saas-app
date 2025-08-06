@@ -1,5 +1,4 @@
-import prismadb from "@/lib/database/prismadb";
-import { createUser, deleteUser, getUserById, updateUser } from "@/lib/userActions";
+import { createUser, deleteUser, updateUser } from "@/lib/userActions";
 import { verifyWebhook } from "@clerk/nextjs/webhooks";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -25,7 +24,7 @@ export const POST = async (req: NextRequest) => {
         first_name,
         last_name,
         username,
-      } = event.data;
+      } = data;
 
       const newUser = await createUser({
         clerkId: id,
@@ -40,20 +39,20 @@ export const POST = async (req: NextRequest) => {
     }
 
     if (type === "user.updated") {
-      return NextResponse.json({ message: "OK" });
+      const { id, first_name, last_name, username, image_url } = data;
+
+      const user = await updateUser(id, {
+        firstName: first_name!,
+        lastName: last_name!,
+        photo: image_url!,
+        username: username!,
+      });
+      
+      return NextResponse.json({ message: "OK", user: user });
     }
 
     if (type === "user.deleted") {
-      const user = await getUserById(data.id!);
-
-      if (!user) return NextResponse.json('User not found', { status: 401 });
-
-      await prismadb.user.delete({
-        where: {
-          id: user.id,
-          userId: user.userId
-        }
-      })
+      const user = await deleteUser(data.id!);
 
       return NextResponse.json({ message: "OK", user: user });
     }

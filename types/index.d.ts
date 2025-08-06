@@ -22,10 +22,10 @@ export interface IImage {
   color?: string;
   prompt?: string;
   author: {
-    _id: string
+    _id: string;
     firstName: string;
     lastName: string;
-  }
+  };
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -56,3 +56,40 @@ export interface UpdateUserParams {
   username?: string;
   photo?: string;
 }
+
+declare type TransformationTypeKey =
+  | "restore"
+  | "fill"
+  | "remove"
+  | "recolor"
+  | "removeBackground";
+
+declare type SearchParamsProps = {
+  params: { id: string; type: TransformationTypeKey };
+  searchParams: { [key: string]: string | string[] | undefined };
+};
+
+declare type TransformationFormProps = {
+  action: "Add" | "Update";
+  userId: string;
+  type: TransformationTypeKey;
+  creditBalance: number;
+  data?: IImage | null;
+  config?: Transformations | null;
+};
+
+declare type Transformations = {
+  restore?: boolean;
+  fillBackground?: boolean;
+  remove?: {
+    prompt: string;
+    removeShadow?: boolean;
+    multiple?: boolean;
+  };
+  recolor?: {
+    prompt?: string;
+    to: string;
+    multiple?: boolean;
+  };
+  removeBackground?: boolean;
+};
