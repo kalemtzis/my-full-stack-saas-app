@@ -1,24 +1,21 @@
 import Header from "@/components/header";
 import TransformationForm from "@/components/transformations/transformation-form";
 import { transformationTypes } from "@/constants";
-import { getUserById } from "@/lib/userActions";
 import { SearchParamsProps, TransformationTypeKey } from "@/types";
-import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import React from "react";
+import { getCurrentUser } from "@/lib/userActions";
 
 const AddTransformationTypePage = async ({
   params: { type },
 }: SearchParamsProps) => {
   const transformation = transformationTypes[type];
-  const { userId } = await auth();
+  const user = await getCurrentUser();
 
-  if (!userId) redirect("/sign-in");
-
-  const user = await getUserById(userId);
+  if (!user) redirect("/sign-in");
 
   return (
-    <div className="min-h-screen flex flex-col items-center">
+    <div className="min-h-screen flex flex-col items-center justify-center">
       <Header
         title={transformation.title}
         description={transformation.subTitle}
@@ -28,7 +25,7 @@ const AddTransformationTypePage = async ({
           action="Add"
           userId={user.id}
           type={transformation.type as TransformationTypeKey}
-          creditBalance={user.credit}
+          creditBalance={user.credits}
         />
       </section>
     </div>

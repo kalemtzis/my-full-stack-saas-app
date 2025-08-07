@@ -32,8 +32,10 @@ const dashboardLayout = async ({ children }: { children: React.ReactNode }) => {
           <MobileSidebar user={userInfo} />
 
           <ProModalProvider />
+
           {children}
         </main>
+        
       </SidebarProvider>
     </div>
   );

@@ -3,14 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   images: {
-    domains: [
-      'img.clerk.com',
-      'images.remotePatterns'
-    ]
+    domains: ["img.clerk.com", "images.remotePatterns"],
   },
-  experimental: {
-    
-  }
+  experimental: {},
 };
 
 export default nextConfig;

@@ -132,7 +132,7 @@ export const increaseApiLimit = async () => {
   }
 };
 
-export const addCredits = async (creditsAmount: number, userId: string) => {
+export const addCredits = async (userId: string, creditsAmount: number) => {
   if (!userId) return;
 
   const user = await prismadb.user.findUnique({
@@ -142,6 +142,8 @@ export const addCredits = async (creditsAmount: number, userId: string) => {
   });
 
   if (user) {
+    if (creditsAmount + user.credits < 0) return;
+
     await prismadb.user.update({
       where: {
         userId: userId,
@@ -151,6 +153,8 @@ export const addCredits = async (creditsAmount: number, userId: string) => {
       },
     });
   } else {
+    if (creditsAmount < 0) return;
+    
     await prismadb.user.create({
       data: {
         userId: userId,

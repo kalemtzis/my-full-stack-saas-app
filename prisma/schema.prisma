@@ -26,7 +26,7 @@ model User {
   isPro       Boolean       @default(false)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @default(now()) @updatedAt
-  Image       Image[]
+  images      Image[]       @relation("UserImages")
   Transaction Transaction[]
 }
 
@@ -40,7 +40,7 @@ model Tools {
 }
 
 model Image {
-  id                 Int      @id @default(autoincrement())
+  id                 String   @id @default(cuid())
   title              String
   transformationType String
   publicId           String
@@ -52,8 +52,8 @@ model Image {
   aspectRatio        String?
   color              String?
   prompt             String?
-  author             User?    @relation(fields: [authorId], references: [userId])
   authorId           String?
+  author             User?    @relation("UserImages", fields: [authorId], references: [userId])
   createdAt          DateTime @default(now())
   updatedAt          DateTime @default(now()) @updatedAt
 }

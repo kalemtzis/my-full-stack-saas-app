@@ -10,7 +10,11 @@ import {
   defaultValues,
   transformationTypes,
 } from "@/constants";
-import { TransformationFormProps, Transformations } from "@/types";
+import {
+  AddImageParams,
+  TransformationFormProps,
+  Transformations,
+} from "@/types";
 import CustomFormField from "./custom-form-field";
 import { Input } from "../ui/input";
 import {
@@ -22,7 +26,11 @@ import {
 } from "../ui/select";
 import { useState, useTransition } from "react";
 import { AspectRatioKey, debounce, deepMergeObjects } from "@/lib/utils";
-import { addCredits } from "@/lib/userActions";
+import MediaUploader from "./media-uploader";
+import TransformImage from "@/components/transformations/transform-image";
+import { getCldImageUrl } from "next-cloudinary";
+import { addImage, updateImage } from "@/lib/image.actions";
+import { useRouter } from "next/navigation";
 
 export const formSchema = z.object({
   title: z.string(),
@@ -47,7 +55,8 @@ const TransformationForm = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isTransforming, setIsTransforming] = useState(false);
   const [transformationConfig, setTransformationConfig] = useState(config);
-  const [isPending, startTransition] = useTransition(); 
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
   const initialValues =
     data && action === "Update"
@@ -65,21 +74,84 @@ const TransformationForm = ({
     defaultValues: initialValues,
   });
 
-  const onSubmit = () => {
-    
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    setIsSubmitting(true);
+
+    if (data || image) {
+      const transformationUrl = getCldImageUrl({
+        width: image?.width,
+        height: image?.height,
+        src: image?.publicId!,
+        ...transformationConfig,
+      });
+
+      const imageData = {
+        title: values.title,
+        publicId: image?.publicId!,
+        transformationType: type,
+        width: image?.width!,
+        height: image?.height!,
+        config: transformationConfig,
+        secureUrl: image?.secureUrl!,
+        transformationUrl: transformationUrl,
+        aspectRatio: values.aspectRatio,
+        prompt: values.prompt,
+        color: values.color,
+      };
+
+      if (action === "Add") {
+        try {
+          const newImage = await addImage({
+            image: imageData,
+            userId: userId,
+            path: "/dashboard",
+          });
+
+          if (newImage) {
+            form.reset();
+            setImage(data);
+            router.push(`/transformations/${newImage._id}`);
+          }
+        } catch (error) {
+          console.log(error);
+        }
+      }
+
+      if (action === "Update") {
+        try {
+          const { updatedImage, id } = await updateImage({
+            image: {
+              ...imageData,
+              _id: data?.id!,
+            },
+            userId: userId,
+            path: `/transformations/${data?.id}`,
+          });
+
+          if (updatedImage) {
+            router.push(`/transformations/${id}`);
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      }
+    }
+
+    setIsSubmitting(false);
   };
 
   const onSelectFieldHandler = (
     value: string,
     onChangeField: (value: string) => void
   ) => {
-    const { aspectRatio, width, height } = aspectRatioOptions[value as AspectRatioKey];
+    const { aspectRatio, width, height } =
+      aspectRatioOptions[value as AspectRatioKey];
 
     setImage((prev: any) => ({
       ...prev,
       aspectRatio: aspectRatio,
       width: width,
-      height: height
+      height: height,
     }));
 
     setNewTransformation(transformationType.config);
@@ -99,34 +171,40 @@ const TransformationForm = ({
       ...prev,
       [type]: {
         ...prev?.[type],
-        [fieldName === 'prompt' ? 'prompt' : 'to']: value
-      }
-    }))
+        [fieldName === "prompt" ? "prompt" : "to"]: value,
+      },
+    }));
 
     return onChangeField(value);
   };
 
+  // TODO: update user credits
   const onTransformHandler = async () => {
     setIsTransforming(true);
-    setTransformationConfig(deepMergeObjects(newTranformation, transformationConfig));
+    setTransformationConfig(
+      deepMergeObjects(newTranformation, transformationConfig)
+    );
 
     setNewTransformation(null);
 
-    startTransition(async () => {
-      await addCredits(creditBalance ,userId)
-    })
-  }
+    startTransition(async () => {});
+  };
 
   return (
-    <div className="border rounded-md p-2 min-w-4xl mt-10">
+    <div className="rounded-2xl p-8 shadow-xl min-w-4xl bg-gray-800/80">
       <Form {...form}>
         <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
           <CustomFormField
             control={form.control}
             name="title"
             formLabel="Image Title"
-            className="w-full text-white"
-            render={({ field }) => <Input {...field} className="" />}
+            className="w-full text-white gap-3"
+            render={({ field }) => (
+              <Input
+                {...field}
+                className="rounded-md border-muted-foreground"
+              />
+            )}
           />
 
           {type === "fill" && (
@@ -134,17 +212,17 @@ const TransformationForm = ({
               control={form.control}
               name="aspectRatio"
               formLabel="Aspect Ratio"
-              className="w-full text-white"
+              className="w-full text-white gap-3"
               render={({ field }) => (
                 <Select
                   onValueChange={(value) =>
                     onSelectFieldHandler(value, field.onChange)
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="border-muted-foreground">
                     <SelectValue placeholder="Select size" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-gray-600 border-none text-white">
                     {Object.keys(aspectRatioOptions).map((key) => (
                       <SelectItem key={key} value={key}>
                         {aspectRatioOptions[key as AspectRatioKey].label}
@@ -203,6 +281,33 @@ const TransformationForm = ({
               )}
             </div>
           )}
+
+          <div className="flex flex-row w-full">
+            <CustomFormField
+              control={form.control}
+              name="publicId"
+              className="media-uploader-field"
+              render={({ field }) => (
+                <MediaUploader
+                  onValueChange={field.onChange}
+                  setImage={setImage}
+                  publicId={field.value}
+                  image={image}
+                  type={type}
+                />
+              )}
+            />
+
+            <TransformImage
+              image={image}
+              type={type}
+              title={form.getValues().title}
+              isTrasforming={isTransforming}
+              setIsTrasforming={setIsTransforming}
+              transformationConfig={transformationConfig}
+            />
+          </div>
+
           <div className="flex flex-col gap-4">
             <Button
               type="button"
@@ -210,17 +315,16 @@ const TransformationForm = ({
               disabled={isTransforming || newTranformation === null}
               onClick={onTransformHandler}
             >
-              {isTransforming ? 'Transforming...' : 'Apply Transformation'}
+              {isTransforming ? "Transforming..." : "Apply Transformation"}
             </Button>
             <Button
               type="submit"
               className="capitalize w-full rounded-xl text-white"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Submitting...' : 'Save Image'}
+              {isSubmitting ? "Submitting..." : "Save Image"}
             </Button>
           </div>
-
         </form>
       </Form>
     </div>

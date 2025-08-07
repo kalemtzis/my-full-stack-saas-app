@@ -9,7 +9,7 @@ export interface MenuItem {
 }
 
 export interface IImage {
-  id: number;
+  id: string;
   title: string;
   transformationType: string;
   publicId: string;
@@ -92,4 +92,51 @@ declare type Transformations = {
     multiple?: boolean;
   };
   removeBackground?: boolean;
+};
+
+declare type TransformedImageProps = {
+  image: any,
+  type: string,
+  title: string,
+  transformationConfig: Transformations | null,
+  isTrasforming: boolean,
+  hasDownload?: boolean,
+  setIsTrasforming: React.Dispatch<React.SetStateAction<boolean>>
+}
+
+declare type AddImageParams = {
+  image: {
+    title: string;
+    publicId: string;
+    transformationType: string;
+    width: number;
+    height: number;
+    config: any;
+    secureUrl: string;
+    transformationUrl: string;
+    aspectRatio: string | undefined;
+    prompt: string | undefined;
+    color: string | undefined;
+  };
+  userId: string;
+  path: string;
+};
+
+declare type UpdateImageParams = {
+  image: {
+    _id: string;
+    title: string;
+    publicId: string;
+    transformationType: string;
+    width: number;
+    height: number;
+    config: any;
+    secureUrl: string;
+    transformationUrl: string;
+    aspectRatio: string | undefined;
+    prompt: string | undefined;
+    color: string | undefined;
+  };
+  userId: string;
+  path: string;
 };
