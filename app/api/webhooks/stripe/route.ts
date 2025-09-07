@@ -1,13 +1,13 @@
-import { stripe } from "@/lib/stripe";
-import { addCredits } from "@/lib/userActions";
-import { headers } from "next/headers";
-import { NextResponse } from "next/server";
+import {stripe} from "@/lib/stripe";
+import {addCredits} from "@/lib/userActions";
+import {headers} from "next/headers";
+import {NextResponse} from "next/server";
 import Stripe from "stripe";
 
 export const POST = async (req: Request) => {
   const body = await req.text();
   const signature = (await headers()).get('Stripe-Signature') as string;
-  
+
   let event: Stripe.Event;
 
   try {
@@ -18,7 +18,7 @@ export const POST = async (req: Request) => {
     )
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown Webhook error"
-    return new NextResponse(`Webook Error: ${errorMessage}`, { status: 400 });
+    return new NextResponse(`Webook Error: ${errorMessage}`, {status: 400});
   }
 
   const session = event.data.object as Stripe.Checkout.Session;
@@ -30,18 +30,19 @@ export const POST = async (req: Request) => {
 
     if (!userId || !amount) {
       console.error("WEBHOOK_ERROR", "Missing UserId or amount in metadata.", {userId, amount});
-      return new NextResponse('User id and amount is required', { status: 400 });
+      return new NextResponse('User id and amount is required', {status: 400});
     }
-    
+
     try {
-      await addCredits(amount, userId);
+      await addCredits(userId, amount);
     } catch (error) {
       console.error("[WEBHOOK_DB_ERROR]", {userId, amount, error})
-      return new NextResponse("Error processing checkout", { status: 500 });
+      return new NextResponse("Error processing checkout", {status: 500});
     }
   }
 
-  setTimeout(() => {}, 1000);
+  setTimeout(() => {
+  }, 1000);
 
-  return NextResponse.json({}, { status: 200});
+  return NextResponse.json({}, {status: 200});
 }

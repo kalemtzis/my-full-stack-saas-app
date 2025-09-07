@@ -1,4 +1,5 @@
 import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 const authLayout = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -6,9 +7,9 @@ const authLayout = ({ children }: { children: React.ReactNode }) => {
       <button className="bg-red-600 text-white p-3 rounded-lg absolute top-1 left-1 hover:opacity-50 cursor-pointer">
         <div className="flex flex-row gap-2 items-center justify-center">
           <ArrowLeft className="w-4 h-4 md:w-5 md:h-5 " />
-          <a href="/" className="max-sm:text-sm">
+          <Link href="/" className="max-sm:text-sm">
             Homepage
-          </a>
+          </Link>
         </div>
       </button>
 

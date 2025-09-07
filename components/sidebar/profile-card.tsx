@@ -6,7 +6,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { SidebarMenuAction } from "../ui/sidebar";
 import { LogOut, MoreHorizontal, Settings, User } from "lucide-react";
 import Image from "next/image";
 import { SignOutButton } from "@clerk/nextjs";

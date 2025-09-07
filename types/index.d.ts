@@ -1,4 +1,4 @@
-import { LucideIcon } from "lucide-react";
+import {LucideIcon} from "lucide-react";
 
 export interface MenuItem {
   label: string;
@@ -65,7 +65,7 @@ declare type TransformationTypeKey =
   | "removeBackground";
 
 declare type SearchParamsProps = {
-  params: { id: string; type: TransformationTypeKey };
+  params: Promise<{ id?: string; type: TransformationTypeKey }>;
   searchParams: { [key: string]: string | string[] | undefined };
 };
 

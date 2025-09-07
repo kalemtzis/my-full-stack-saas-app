@@ -1,7 +1,7 @@
-'use client'
+"use client";
 import {CldImage, CldUploadWidget} from "next-cloudinary";
 import toast from "react-hot-toast";
-import {ImageIcon} from "lucide-react";
+import {PlusIcon} from "lucide-react";
 import {dataUrl, getImageSize} from "@/lib/utils";
 import {PlaceholderValue} from "next/dist/shared/lib/get-img-props";
 
@@ -27,9 +27,9 @@ const MediaUploader = ({
       width: result.info.width,
       height: result.info.height,
       secureUrl: result.info.secure_url,
-    }))
+    }));
 
-    onValueChange(result.info.public_id)
+    onValueChange(result.info.public_id);
     toast.success("Image uploaded successfully");
   };
 
@@ -47,29 +47,34 @@ const MediaUploader = ({
       onSuccess={onUploadSuccessHandler}
       onError={onUploadErrorHandler}
     >
-      {({ open }) => (
-        <div className="flex flex-col gap-4">
+      {({open}) => (
+        <div className="flex flex-col">
           <h3 className="text-white">Original</h3>
 
           {publicId ? (
-            <div className='cursor-pointer overflow-hidden rounded-[10px]'>
+            <div className="cursor-pointer overflow-hidden rounded-[10px] flex items-center justify-center">
               <CldImage
-                width={getImageSize(type, image, 'width')}
-                height={getImageSize(type, image, 'height')}
+                width={Math.min(getImageSize(type, image, "width"), 500)}
+                height={Math.min(getImageSize(type, image, "height"), 500)}
                 src={publicId}
-                alt='image'
-                sizes={'(max-width: 767px) 100vw, 50vw'}
+                alt="image"
+                sizes={"(max-width: 767px) 100vw, 50vw"}
                 placeholder={dataUrl as PlaceholderValue}
-                className='media-uploader_cldImage'
+                className="media-uploader_cldImage"
               />
             </div>
           ) : (
-            <div className="border-1 border-muted-foreground p-4 rounded-md" onClick={() => open()}>
-              <div className="">
+            <div
+              className="media-uploader_cta"
+              onClick={() => open()}
+            >
+              <div className="media-uploader_cta-image">
                 {/*<Image src="" alt="Add image" width={24} height={24} />*/}
-                <ImageIcon className='text-muted-foreground' />
+                <PlusIcon className="text-muted-foreground"/>
               </div>
-              <p className="p-14 cursor-pointer text-muted-foreground">Click here to upload image</p>
+              <p className="p-14 cursor-pointer text-muted-foreground">
+                Click here to upload image
+              </p>
             </div>
           )}
         </div>

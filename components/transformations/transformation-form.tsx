@@ -1,10 +1,10 @@
 "use client";
 
 import z from "zod";
-import { Form } from "../ui/form";
-import { useForm } from "react-hook-form";
-import { Button } from "../ui/button";
-import { zodResolver } from "@hookform/resolvers/zod";
+import {Form} from "../ui/form";
+import {useForm} from "react-hook-form";
+import {Button} from "../ui/button";
+import {zodResolver} from "@hookform/resolvers/zod";
 import {
   aspectRatioOptions,
   defaultValues,
@@ -16,7 +16,7 @@ import {
   Transformations,
 } from "@/types";
 import CustomFormField from "./custom-form-field";
-import { Input } from "../ui/input";
+import {Input} from "../ui/input";
 import {
   Select,
   SelectContent,
@@ -24,13 +24,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { useState, useTransition } from "react";
-import { AspectRatioKey, debounce, deepMergeObjects } from "@/lib/utils";
+import {useState, useTransition} from "react";
+import {AspectRatioKey, debounce, deepMergeObjects} from "@/lib/utils";
 import MediaUploader from "./media-uploader";
 import TransformImage from "@/components/transformations/transform-image";
-import { getCldImageUrl } from "next-cloudinary";
-import { addImage, updateImage } from "@/lib/image.actions";
-import { useRouter } from "next/navigation";
+import {getCldImageUrl} from "next-cloudinary";
+import {addImage, updateImage} from "@/lib/image.actions";
+import {useRouter} from "next/navigation";
 
 export const formSchema = z.object({
   title: z.string(),
@@ -41,13 +41,13 @@ export const formSchema = z.object({
 });
 
 const TransformationForm = ({
-  action,
-  data = null,
-  userId,
-  type,
-  creditBalance,
-  config = null,
-}: TransformationFormProps) => {
+                              action,
+                              data = null,
+                              userId,
+                              type,
+                              creditBalance,
+                              config = null,
+                            }: TransformationFormProps) => {
   const transformationType = transformationTypes[type];
   const [image, setImage] = useState(data);
   const [newTranformation, setNewTransformation] =
@@ -61,12 +61,12 @@ const TransformationForm = ({
   const initialValues =
     data && action === "Update"
       ? {
-          title: data?.title,
-          aspectRatio: data?.aspectRatio,
-          color: data?.color,
-          prompt: data?.prompt,
-          publicId: data?.publicId,
-        }
+        title: data?.title,
+        aspectRatio: data?.aspectRatio,
+        color: data?.color,
+        prompt: data?.prompt,
+        publicId: data?.publicId,
+      }
       : defaultValues;
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -81,18 +81,18 @@ const TransformationForm = ({
       const transformationUrl = getCldImageUrl({
         width: image?.width,
         height: image?.height,
-        src: image?.publicId!,
+        src: image?.publicId || '',
         ...transformationConfig,
       });
 
       const imageData = {
         title: values.title,
-        publicId: image?.publicId!,
+        publicId: image?.publicId || "",
         transformationType: type,
-        width: image?.width!,
-        height: image?.height!,
+        width: image?.width || 0,
+        height: image?.height || 0,
         config: transformationConfig,
-        secureUrl: image?.secureUrl!,
+        secureUrl: image?.secureUrl || "",
         transformationUrl: transformationUrl,
         aspectRatio: values.aspectRatio,
         prompt: values.prompt,
@@ -119,10 +119,10 @@ const TransformationForm = ({
 
       if (action === "Update") {
         try {
-          const { updatedImage, id } = await updateImage({
+          const {updatedImage, id} = await updateImage({
             image: {
               ...imageData,
-              _id: data?.id!,
+              _id: data?.id || "",
             },
             userId: userId,
             path: `/transformations/${data?.id}`,
@@ -144,7 +144,7 @@ const TransformationForm = ({
     value: string,
     onChangeField: (value: string) => void
   ) => {
-    const { aspectRatio, width, height } =
+    const {aspectRatio, width, height} =
       aspectRatioOptions[value as AspectRatioKey];
 
     setImage((prev: any) => ({
@@ -165,7 +165,8 @@ const TransformationForm = ({
     type: string,
     onChangeField: (value: string) => void
   ) => {
-    debounce(() => {}, 1000);
+    debounce(() => {
+    }, 1000);
 
     setNewTransformation((prev: any) => ({
       ...prev,
@@ -187,19 +188,21 @@ const TransformationForm = ({
 
     setNewTransformation(null);
 
-    startTransition(async () => {});
+    startTransition(async () => {
+    });
   };
 
   return (
-    <div className="rounded-2xl p-8 shadow-xl min-w-4xl bg-gray-800/80">
+    <div
+      className="rounded-2xl p-8 shadow-xl max-w-[95vw] md:max-w-[90vw] lg:max-w-[80vw] bg-gray-800/80 max-h-[90vh]">
       <Form {...form}>
-        <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
+        <form className="flex flex-col flex-1 pr-2 overflow-y-auto" onSubmit={form.handleSubmit(onSubmit)}>
           <CustomFormField
             control={form.control}
             name="title"
             formLabel="Image Title"
             className="w-full text-white gap-3"
-            render={({ field }) => (
+            render={({field}) => (
               <Input
                 {...field}
                 className="rounded-md border-muted-foreground"
@@ -212,15 +215,15 @@ const TransformationForm = ({
               control={form.control}
               name="aspectRatio"
               formLabel="Aspect Ratio"
-              className="w-full text-white gap-3"
-              render={({ field }) => (
+              className="w-full text-white gap-3 mt-4"
+              render={({field}) => (
                 <Select
                   onValueChange={(value) =>
                     onSelectFieldHandler(value, field.onChange)
                   }
                 >
                   <SelectTrigger className="border-muted-foreground">
-                    <SelectValue placeholder="Select size" />
+                    <SelectValue placeholder="Select size"/>
                   </SelectTrigger>
                   <SelectContent className="bg-gray-600 border-none text-white">
                     {Object.keys(aspectRatioOptions).map((key) => (
@@ -235,7 +238,7 @@ const TransformationForm = ({
           )}
 
           {(type === "remove" || type === "recolor") && (
-            <div>
+            <div className='space-y-4 text-white'>
               <CustomFormField
                 control={form.control}
                 name="prompt"
@@ -243,8 +246,9 @@ const TransformationForm = ({
                   type === "remove" ? "Object to remove" : "Object to recolor"
                 }
                 className="w-full"
-                render={({ field }) => (
+                render={({field}) => (
                   <Input
+                    className='border-muted-foreground'
                     value={field.value}
                     onChange={(e) =>
                       onInputChangeHandler(
@@ -264,8 +268,9 @@ const TransformationForm = ({
                   name="color"
                   formLabel="Replacement Color"
                   className="w-full"
-                  render={({ field }) => (
+                  render={({field}) => (
                     <Input
+                      className='border-muted-foreground'
                       value={field.value}
                       onChange={(e) =>
                         onInputChangeHandler(
@@ -282,12 +287,12 @@ const TransformationForm = ({
             </div>
           )}
 
-          <div className="flex flex-row w-full">
+          <div className="media-uploader-field">
             <CustomFormField
               control={form.control}
               name="publicId"
-              className="media-uploader-field"
-              render={({ field }) => (
+              className="flex flex-row w-full"
+              render={({field}) => (
                 <MediaUploader
                   onValueChange={field.onChange}
                   setImage={setImage}

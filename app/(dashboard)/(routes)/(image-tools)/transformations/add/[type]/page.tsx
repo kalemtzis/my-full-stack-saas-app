@@ -1,21 +1,23 @@
 import Header from "@/components/header";
 import TransformationForm from "@/components/transformations/transformation-form";
-import { transformationTypes } from "@/constants";
-import { SearchParamsProps, TransformationTypeKey } from "@/types";
-import { redirect } from "next/navigation";
+import {transformationTypes} from "@/constants";
+import {SearchParamsProps, TransformationTypeKey} from "@/types";
+import {redirect} from "next/navigation";
 import React from "react";
-import { getCurrentUser } from "@/lib/userActions";
+import {getCurrentUser} from "@/lib/userActions";
 
 const AddTransformationTypePage = async ({
-  params: { type },
-}: SearchParamsProps) => {
+                                           params,
+                                         }: SearchParamsProps) => {
+  const resolvedParams = await params;
+  const {type} = resolvedParams;
   const transformation = transformationTypes[type];
   const user = await getCurrentUser();
 
   if (!user) redirect("/sign-in");
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center">
       <Header
         title={transformation.title}
         description={transformation.subTitle}
